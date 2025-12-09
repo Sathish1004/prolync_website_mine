@@ -1,106 +1,3 @@
-// "use client";
-
-// export default function LogoSlider() {
-//   return (
-//     <section className="logo-section">
-//       {/* Section Heading */}
-//       <div className="text-content">
-//         <h1 className="main-title">
-//           <span className="highlight">Institutional</span> Collaboration Partners
-//         </h1>
-//         <h2>Partnering with leading institutions through signed LoIs.</h2>
-//       </div>
-
-//       {/* Centered Small Slider Box */}
-//       <div className="logo-wrapper">
-//         <div className="logo-track">
-//           <img src="/images/Prolync.png" alt="Logo 1" />
-//           <img src="/images/Prolync.png" alt="Logo 2" />
-//           <img src="/images/Prolync.png" alt="Logo 3" />
-
-//           {/* Duplicate for infinite sliding */}
-//           <img src="/images/Prolync.png" alt="Logo 1" />
-//           <img src="/images/Prolync.png" alt="Logo 2" />
-//           <img src="/images/Prolync.png" alt="Logo 3" />
-//         </div>
-//       </div>
-
-//       <style jsx>{`
-//         /* Section */
-//         .logo-section {
-//           width: 100%;
-//           padding: 50px 20px;
-//           text-align: center;
-//         }
-
-//         .main-title {
-//           font-size: 36px;
-//           font-weight: 800;
-//           color: #111827;
-//         }
-
-//         .highlight {
-//           color: #f6c625;
-//         }
-
-//         .sub-heading {
-//           font-size: 22px;
-//           font-weight: 600;
-//           color: #374151;
-//           margin: 10px 0;
-//         }
-
-//         p {
-//           font-size: 16px;
-//           color: #475569;
-//           margin-bottom: 30px;
-//         }
-
-//         /* SMALL CENTER BOX */
-//         .logo-wrapper {
-//           width: 90%;                  /* smaller width */
-//           margin: 0 auto;              /* center horizontally */
-//           background: #f5f6fa;
-//           padding: 25px 10px;
-//           border-radius: 20px;
-//           overflow: hidden;
-//           box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-//         }
-
-//         /* LOGOS ROW */
-//         .logo-track {
-//           display: flex;
-//           gap: 50px;                   /* spacing */
-//           align-items: center;
-//           animation: slide-left 12s linear infinite;
-//         }
-
-//         .logo-track img {
-//           height: 60px;                /* smaller logo size */
-//           object-fit: contain;
-//           opacity: 0.95;
-//           transition: 0.3s ease;
-//         }
-
-//         .logo-track img:hover {
-//           transform: scale(1.1);
-//           opacity: 1;
-//         }
-
-//         /* LEFT SLIDE ANIMATION */
-//         @keyframes slide-left {
-//           from {
-//             transform: translateX(0);
-//           }
-//           to {
-//             transform: translateX(-50%);
-//           }
-//         }
-//       `}</style>
-//     </section>
-//   );
-// }
-
 "use client";
 
 export default function LogoSlider() {
@@ -123,34 +20,36 @@ export default function LogoSlider() {
           {/* Only 3 unique logos */}
           <div className="logo-item">
             <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
+              <img src="/images/imgpro1.jpg" alt="Prolync Logo" />
             </div>
           </div>
           <div className="logo-item">
             <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
+              <img src="/images/imgpro21.jpg" alt="Prolync Logo" />
             </div>
           </div>
           <div className="logo-item">
             <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
+              <img src="/images/imgpro3 (2).jpg" alt="Prolync Logo" />
+            </div>
+          </div>
+          <div className="logo-item">
+            <div className="logo-3d-effect">
+              <img src="/images/imgpro1.jpg" alt="Prolync Logo" />
             </div>
           </div>
 
           {/* Duplicate for seamless infinite sliding */}
+
           <div className="logo-item">
             <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
+              <img src="/images/imgpro21.jpg" alt="Prolync Logo" />
             </div>
           </div>
+
           <div className="logo-item">
             <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
-            </div>
-          </div>
-          <div className="logo-item">
-            <div className="logo-3d-effect">
-              <img src="/images/Prolync.png" alt="Prolync Logo" />
+              <img src="/images/imgpro3 (2).jpg" alt="Prolync Logo" />
             </div>
           </div>
         </div>
@@ -162,6 +61,35 @@ export default function LogoSlider() {
 
       <style jsx>{`
         /* Section */
+
+        /* BACK-AND-FORTH LOGO SLIDER */
+        .logo-track {
+          display: flex;
+          align-items: center;
+          width: fit-content;
+          animation: slide-bounce 10s ease-in-out infinite;
+          gap: 0; /* No spacing between logos */
+        }
+
+        .logo-item {
+          flex: 0 0 auto;
+          margin: 0;
+          padding: 0;
+        }
+
+        /* BACKWARD → FORWARD → BACKWARD LOOP */
+        @keyframes slide-bounce {
+          0% {
+            transform: translateX(0);
+          }
+          50% {
+            transform: translateX(-50%); /* move left midpoint */
+          }
+          100% {
+            transform: translateX(0); /* come back right */
+          }
+        }
+
         .logo-section {
           width: 100%;
           padding: 60px 20px;
@@ -206,7 +134,7 @@ export default function LogoSlider() {
 
         /* SMALL CENTER BOX with 3D effect */
         .logo-wrapper {
-          width: 70%;
+          width: 50%;
           max-width: 800px;
           margin: 0 auto;
           background: linear-gradient(145deg, #ffffff, #f0f2f7);

@@ -3,10 +3,12 @@ import nodemailer from 'nodemailer';
 
 // Create transporter for Gmail SMTP
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
   auth: {
-    user: process.env.GMAIL_USER, // Your Gmail address
-    pass: process.env.GMAIL_APP_PASSWORD, // App password, not regular password
+    user: 'contact@prolync.in', // Your Gmail address
+    pass: process.env.GMAIL_APP_PASSWORD, // Gmail App Password
   },
 });
 
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     // Send email to Prolync contact
     const contactMailOptions = {
-      from: process.env.GMAIL_USER,
+      from: 'contact@prolync.in',
       to: 'contact@prolync.in',
       subject: 'New Contact Form Submission',
       html: `
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
 
     // Send confirmation email to user
     const userMailOptions = {
-      from: process.env.GMAIL_USER,
+      from: 'contact@prolync.in',
       to: email,
       subject: 'Thank you for contacting Prolync',
       html: `
