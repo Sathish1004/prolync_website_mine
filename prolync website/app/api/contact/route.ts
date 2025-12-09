@@ -1,19 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
+// SMTP Configuration - Using environment variables
+const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
+const SMTP_PORT = parseInt(process.env.SMTP_PORT || '465');
+const SMTP_USER = process.env.SMTP_USER || 'sathishj0423@gmail.com';
+const SMTP_PASS = process.env.SMTP_PASS;
+
+// Validate SMTP configuration on startup
+if (!SMTP_PASS) {
+  console.error('❌ SMTP_PASS environment variable is not set!');
+  console.error('Please add SMTP_PASS to your .env.local file');
+}
+
 // Create transporter for Gmail SMTP
 const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
+  host: SMTP_HOST,
+  port: SMTP_PORT,
+  secure: true, // Use SSL
   auth: {
-    user: 'contact@prolync.in', // Your Gmail address
-    pass: process.env.GMAIL_APP_PASSWORD, // Gmail App Password
+    user: SMTP_USER,
+    pass: SMTP_PASS,
   },
 });
 
 export async function POST(request: NextRequest) {
   try {
+    // Check if SMTP is configured
+    if (!SMTP_PASS) {
+      console.error('❌ SMTP not configured - missing SMTP_PASS');
+      return NextResponse.json(
+        { error: 'Email service not configured. Please contact administrator.' },
+        { status: 500 }
+      );
+    }
+
     const { name, email, phone, organization, message } = await request.json();
 
     // Basic validation
@@ -42,13 +63,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Send email to Prolync contact
-    const contactMailOptions = {
-      from: 'contact@prolync.in',
+    console.log('📧 Attempting to send emails via Gmail SMTP...');
+    console.log(`SMTP Config: ${SMTP_USER} via ${SMTP_HOST}:${SMTP_PORT}`);
+
+    // Email to company (contact@prolync.in)
+    // Note: Sender must be the authenticated Gmail account (SMTP_USER)
+    const companyMailOptions = {
+      from: `"Prolync Contact Form" <${SMTP_USER}>`,
       to: 'contact@prolync.in',
+      replyTo: email, // Set user's email as reply-to
       subject: 'New Contact Form Submission',
       html: `
-        <h2>New Contact Form Submission</h2>
+        <h2>New Contact Form Message</h2>
         <p><strong>Name:</strong> ${name}</p>
         <p><strong>Email:</strong> ${email}</p>
         <p><strong>Phone:</strong> ${phone}</p>
@@ -58,40 +84,57 @@ export async function POST(request: NextRequest) {
       `,
     };
 
-    // Send confirmation email to user
+    // Auto-reply email to user
     const userMailOptions = {
-      from: 'contact@prolync.in',
+      from: `"Prolync Team" <${SMTP_USER}>`,
       to: email,
       subject: 'Thank you for contacting Prolync',
       html: `
         <h2>Thank you for reaching out!</h2>
-        <p>Dear ${name},</p>
-        <p>Thank you for registering with Prolync. We have received your message and our team will contact you soon to resolve your query.</p>
-        <p><strong>Your Details:</strong></p>
+        <p>Hi ${name},</p>
+        <p>Thank you for contacting Prolync. We received your message and our team will get back to you shortly.</p>
+        <p><strong>Your submitted details:</strong></p>
         <ul>
-          <li>Name: ${name}</li>
-          <li>Email: ${email}</li>
-          <li>Phone: ${phone}</li>
-          <li>Organization: ${organization || 'Not provided'}</li>
+          <li><strong>Name:</strong> ${name}</li>
+          <li><strong>Email:</strong> ${email}</li>
+          <li><strong>Phone:</strong> ${phone}</li>
+          <li><strong>Organization:</strong> ${organization || 'Not provided'}</li>
         </ul>
-        <p>Best regards,<br>Prolync Team</p>
+        <p>Best regards,<br>
+        Prolync Team<br>
+        contact@prolync.in</p>
       `,
     };
 
     // Send both emails
-    await Promise.all([
-      transporter.sendMail(contactMailOptions),
-      transporter.sendMail(userMailOptions),
-    ]);
+    const infoCompany = await transporter.sendMail(companyMailOptions);
+    console.log('✅ Company email sent:', infoCompany.messageId);
+
+    const infoUser = await transporter.sendMail(userMailOptions);
+    console.log('✅ User confirmation email sent:', infoUser.messageId);
 
     return NextResponse.json(
-      { message: 'Form submitted successfully' },
+      {
+        success: true,
+        message: 'Message sent successfully! Check your email for confirmation.'
+      },
       { status: 200 }
     );
-  } catch (error) {
-    console.error('Email sending error:', error);
+  } catch (error: any) {
+    console.error('❌ Email sending error:', error);
+
+    // Provide more specific error messages
+    let errorMessage = 'Failed to send email. Please try again later.';
+
+    if (error.code === 'EAUTH') {
+      errorMessage = 'Email authentication failed. Please contact administrator.';
+      console.error('🔑 Authentication Error - Check SMTP_PASS in .env.local');
+    } else if (error.code === 'ECONNECTION') {
+      errorMessage = 'Could not connect to email server. Please try again.';
+    }
+
     return NextResponse.json(
-      { error: 'Failed to send email' },
+      { error: errorMessage },
       { status: 500 }
     );
   }
